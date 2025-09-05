@@ -245,11 +245,12 @@ export default {
 
       try {
         const result = await authStore.register({
-          name: `${form.value.firstName} ${form.value.lastName}`,
+          username: form.value.email.split("@")[0], // o deja que el usuario escriba un username
           email: form.value.email,
-          phone: form.value.phone,
+          first_name: form.value.firstName,
+          last_name: form.value.lastName,
           password: form.value.password,
-          newsletter: form.value.newsletter,
+          password_confirm: form.value.confirmPassword,
         });
 
         if (result.success) {

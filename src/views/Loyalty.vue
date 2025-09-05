@@ -13,14 +13,15 @@
               <p>Puntos disponibles</p>
             </div>
           </div>
-          
+
           <div class="member-status">
             <div class="status-badge" :class="membershipLevel.class">
               <i :class="membershipLevel.icon"></i>
               {{ membershipLevel.name }}
             </div>
             <p class="next-level" v-if="membershipLevel.nextLevel">
-              {{ pointsToNextLevel }} puntos para {{ membershipLevel.nextLevel }}
+              {{ pointsToNextLevel }} puntos para
+              {{ membershipLevel.nextLevel }}
             </p>
           </div>
         </div>
@@ -30,7 +31,7 @@
       <div class="earn-points-section">
         <div class="section-card">
           <h3><i class="fas fa-plus-circle"></i> Cómo Ganar Puntos</h3>
-          
+
           <div class="earn-methods">
             <div class="earn-method">
               <div class="method-icon">
@@ -41,7 +42,7 @@
                 <p>1 punto por cada $100 gastados</p>
               </div>
             </div>
-            
+
             <div class="earn-method">
               <div class="method-icon">
                 <i class="fas fa-star"></i>
@@ -51,7 +52,7 @@
                 <p>10 puntos por cada reseña</p>
               </div>
             </div>
-            
+
             <div class="earn-method">
               <div class="method-icon">
                 <i class="fas fa-birthday-cake"></i>
@@ -61,7 +62,7 @@
                 <p>50 puntos en tu día especial</p>
               </div>
             </div>
-            
+
             <div class="earn-method">
               <div class="method-icon">
                 <i class="fas fa-user-friends"></i>
@@ -81,7 +82,7 @@
           <h3><i class="fas fa-gift"></i> Recompensas Disponibles</h3>
           <p>Canjea tus puntos por increíbles recompensas</p>
         </div>
-        
+
         <div class="rewards-grid">
           <div
             v-for="reward in availableRewards"
@@ -97,19 +98,28 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="reward-info">
               <h4>{{ reward.name }}</h4>
               <p>{{ reward.description }}</p>
-              
+
               <div class="reward-actions">
                 <button
                   @click="redeemReward(reward.id)"
                   :disabled="!canRedeem(reward.pointsCost)"
-                  :class="['btn', canRedeem(reward.pointsCost) ? 'btn-primary' : 'btn-disabled']"
+                  :class="[
+                    'btn',
+                    canRedeem(reward.pointsCost)
+                      ? 'btn-primary'
+                      : 'btn-disabled',
+                  ]"
                 >
                   <i class="fas fa-gift"></i>
-                  {{ canRedeem(reward.pointsCost) ? 'Canjear' : 'Puntos insuficientes' }}
+                  {{
+                    canRedeem(reward.pointsCost)
+                      ? "Canjear"
+                      : "Puntos insuficientes"
+                  }}
                 </button>
               </div>
             </div>
@@ -121,7 +131,7 @@
       <div v-if="redeemedRewards.length > 0" class="redeemed-section">
         <div class="section-card">
           <h3><i class="fas fa-history"></i> Mis Recompensas</h3>
-          
+
           <div class="redeemed-list">
             <div
               v-for="reward in redeemedRewards"
@@ -135,7 +145,7 @@
                   Canjeado el {{ formatDate(reward.redeemedAt) }}
                 </span>
               </div>
-              
+
               <div class="redeemed-status">
                 <span v-if="!reward.used" class="status-badge available">
                   <i class="fas fa-check-circle"></i>
@@ -145,7 +155,7 @@
                   <i class="fas fa-times-circle"></i>
                   Utilizado
                 </span>
-                
+
                 <button
                   v-if="!reward.used"
                   @click="useReward(reward.id)"
@@ -164,12 +174,12 @@
       <div class="history-section">
         <div class="section-card">
           <h3><i class="fas fa-chart-line"></i> Historial de Puntos</h3>
-          
+
           <div v-if="pointsHistory.length === 0" class="no-history">
             <i class="fas fa-history"></i>
             <p>No hay actividad de puntos aún</p>
           </div>
-          
+
           <div v-else class="history-list">
             <div
               v-for="entry in pointsHistory"
@@ -177,16 +187,20 @@
               class="history-item"
             >
               <div class="history-icon" :class="entry.type">
-                <i :class="entry.type === 'earned' ? 'fas fa-plus' : 'fas fa-minus'"></i>
+                <i
+                  :class="
+                    entry.type === 'earned' ? 'fas fa-plus' : 'fas fa-minus'
+                  "
+                ></i>
               </div>
-              
+
               <div class="history-info">
                 <h4>{{ entry.description }}</h4>
                 <span class="history-date">{{ formatDate(entry.date) }}</span>
               </div>
-              
+
               <div class="history-points" :class="entry.type">
-                {{ entry.type === 'earned' ? '+' : '' }}{{ entry.points }}
+                {{ entry.type === "earned" ? "+" : "" }}{{ entry.points }}
               </div>
             </div>
           </div>
@@ -197,12 +211,15 @@
       <div class="membership-section">
         <div class="section-card">
           <h3><i class="fas fa-trophy"></i> Niveles de Membresía</h3>
-          
+
           <div class="membership-levels">
             <div
               v-for="level in membershipLevels"
               :key="level.name"
-              :class="['level-card', { active: level.name === membershipLevel.name }]"
+              :class="[
+                'level-card',
+                { active: level.name === membershipLevel.name },
+              ]"
             >
               <div class="level-icon">
                 <i :class="level.icon"></i>
@@ -211,7 +228,9 @@
                 <h4>{{ level.name }}</h4>
                 <p>{{ level.minPoints }}+ puntos</p>
                 <ul class="level-benefits">
-                  <li v-for="benefit in level.benefits" :key="benefit">{{ benefit }}</li>
+                  <li v-for="benefit in level.benefits" :key="benefit">
+                    {{ benefit }}
+                  </li>
                 </ul>
               </div>
             </div>
@@ -223,121 +242,144 @@
 </template>
 
 <script>
-import { computed } from 'vue'
-import { useAuthStore } from '@/stores/auth'
-import { useLoyaltyStore } from '@/stores/loyalty'
-import Swal from 'sweetalert2'
+import { computed, onMounted } from "vue";
+import { useAuthStore } from "@/stores/auth";
+import { useLoyaltyStore } from "@/stores/loyalty";
+import Swal from "sweetalert2";
 
 export default {
-  name: 'Loyalty',
+  name: "Loyalty",
   setup() {
-    const authStore = useAuthStore()
-    const loyaltyStore = useLoyaltyStore()
-    
-    const user = computed(() => authStore.user)
-    const availableRewards = computed(() => loyaltyStore.availableRewards)
-    const redeemedRewards = computed(() => loyaltyStore.userRedeemedRewards)
-    const pointsHistory = computed(() => loyaltyStore.userPointsHistory)
-    
+    const authStore = useAuthStore();
+    const loyaltyStore = useLoyaltyStore();
+
+    const user = computed(() => authStore.user);
+    const availableRewards = computed(() => loyaltyStore.availableRewards);
+    const redeemedRewards = computed(() => loyaltyStore.userRedeemedRewards);
+    const pointsHistory = computed(() => loyaltyStore.userPointsHistory);
+
+    // 🚀 Aquí cargamos todo al montar el componente
+    onMounted(async () => {
+      await loyaltyStore.fetchRewards();
+      await loyaltyStore.fetchUserProfile();
+      await loyaltyStore.fetchUserRewards();
+      await loyaltyStore.fetchPointsHistory();
+    });
+
     const membershipLevels = [
       {
-        name: 'Bronce',
+        name: "Bronce",
         minPoints: 0,
-        icon: 'fas fa-medal',
-        class: 'bronze',
-        benefits: ['1 punto por cada $100', 'Ofertas básicas']
+        icon: "fas fa-medal",
+        class: "bronze",
+        benefits: ["1 punto por cada $100", "Ofertas básicas"],
       },
       {
-        name: 'Plata',
+        name: "Plata",
         minPoints: 200,
-        icon: 'fas fa-medal',
-        class: 'silver',
-        benefits: ['1.5 puntos por cada $100', '5% descuento', 'Ofertas exclusivas']
+        icon: "fas fa-medal",
+        class: "silver",
+        benefits: [
+          "1.5 puntos por cada $100",
+          "5% descuento",
+          "Ofertas exclusivas",
+        ],
       },
       {
-        name: 'Oro',
+        name: "Oro",
         minPoints: 500,
-        icon: 'fas fa-crown',
-        class: 'gold',
-        benefits: ['2 puntos por cada $100', '10% descuento', 'Acceso prioritario']
+        icon: "fas fa-crown",
+        class: "gold",
+        benefits: [
+          "2 puntos por cada $100",
+          "10% descuento",
+          "Acceso prioritario",
+        ],
       },
       {
-        name: 'Platino',
+        name: "Platino",
         minPoints: 1000,
-        icon: 'fas fa-gem',
-        class: 'platinum',
-        benefits: ['3 puntos por cada $100', '15% descuento', 'Eventos VIP']
-      }
-    ]
-    
+        icon: "fas fa-gem",
+        class: "platinum",
+        benefits: ["3 puntos por cada $100", "15% descuento", "Eventos VIP"],
+      },
+    ];
+
     const membershipLevel = computed(() => {
-      const userPoints = user.value?.loyaltyPoints || 0
-      let currentLevel = membershipLevels[0]
-      
+      const userPoints = user.value?.loyaltyPoints || 0;
+      let currentLevel = membershipLevels[0];
+
       for (let i = membershipLevels.length - 1; i >= 0; i--) {
         if (userPoints >= membershipLevels[i].minPoints) {
-          currentLevel = membershipLevels[i]
-          break
+          currentLevel = membershipLevels[i];
+          break;
         }
       }
-      
+
       // Encontrar el siguiente nivel
-      const currentIndex = membershipLevels.findIndex(level => level.name === currentLevel.name)
-      const nextLevel = currentIndex < membershipLevels.length - 1 ? membershipLevels[currentIndex + 1] : null
-      
+      const currentIndex = membershipLevels.findIndex(
+        (level) => level.name === currentLevel.name
+      );
+      const nextLevel =
+        currentIndex < membershipLevels.length - 1
+          ? membershipLevels[currentIndex + 1]
+          : null;
+
       return {
         ...currentLevel,
-        nextLevel: nextLevel?.name
-      }
-    })
-    
+        nextLevel: nextLevel?.name,
+      };
+    });
+
     const pointsToNextLevel = computed(() => {
-      const userPoints = user.value?.loyaltyPoints || 0
-      const currentIndex = membershipLevels.findIndex(level => level.name === membershipLevel.value.name)
-      
+      const userPoints = user.value?.loyaltyPoints || 0;
+      const currentIndex = membershipLevels.findIndex(
+        (level) => level.name === membershipLevel.value.name
+      );
+
       if (currentIndex < membershipLevels.length - 1) {
-        return membershipLevels[currentIndex + 1].minPoints - userPoints
+        return membershipLevels[currentIndex + 1].minPoints - userPoints;
       }
-      
-      return 0
-    })
-    
+
+      return 0;
+    });
+
     const canRedeem = (pointsCost) => {
-      return user.value && user.value.loyaltyPoints >= pointsCost
-    }
-    
+      return user.value && user.value.loyaltyPoints >= pointsCost;
+    };
+
     const redeemReward = (rewardId) => {
-      const result = loyaltyStore.redeemReward(rewardId)
-      
+      const result = loyaltyStore.redeemReward(rewardId);
+
       if (result.success) {
         // La notificación ya se muestra en el store
       }
-    }
-    
+    };
+
     const useReward = (rewardId) => {
       Swal.fire({
-        title: '¿Marcar como utilizado?',
-        text: 'Esta recompensa se marcará como utilizada',
-        icon: 'question',
+        title: "¿Marcar como utilizado?",
+        text: "Esta recompensa se marcará como utilizada",
+        icon: "question",
         showCancelButton: true,
-        confirmButtonText: 'Sí, utilizar',
-        cancelButtonText: 'Cancelar'
+        confirmButtonText: "Sí, utilizar",
+        cancelButtonText: "Cancelar",
       }).then((result) => {
         if (result.isConfirmed) {
-          loyaltyStore.useReward(rewardId)
+          loyaltyStore.useReward(rewardId);
         }
-      })
-    }
-    
+      });
+    };
+
     const formatDate = (dateString) => {
-      const date = new Date(dateString)
-      return date.toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      })
-    }
-    
+      const date = new Date(dateString);
+      return date.toLocaleDateString("es-ES", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+    };
+
     return {
       user,
       availableRewards,
@@ -349,10 +391,10 @@ export default {
       canRedeem,
       redeemReward,
       useReward,
-      formatDate
-    }
-  }
-}
+      formatDate,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -367,7 +409,11 @@ export default {
 }
 
 .points-card {
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  background: linear-gradient(
+    135deg,
+    var(--primary-color),
+    var(--secondary-color)
+  );
   color: white;
   border-radius: var(--border-radius);
   padding: 2rem;
@@ -387,7 +433,7 @@ export default {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -416,7 +462,7 @@ export default {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 25px;
   font-weight: 600;
   margin-bottom: 0.5rem;
@@ -473,7 +519,11 @@ export default {
   align-items: center;
   gap: 1rem;
   padding: 1.5rem;
-  background: linear-gradient(135deg, rgba(139, 69, 19, 0.1), rgba(210, 105, 30, 0.1));
+  background: linear-gradient(
+    135deg,
+    rgba(139, 69, 19, 0.1),
+    rgba(210, 105, 30, 0.1)
+  );
   border-radius: var(--border-radius);
   border: 1px solid rgba(139, 69, 19, 0.2);
 }
@@ -518,7 +568,7 @@ export default {
 
 .reward-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
 }
 
 .reward-image {
@@ -726,7 +776,11 @@ export default {
 
 .level-card.active {
   border-color: var(--primary-color);
-  background: linear-gradient(135deg, rgba(139, 69, 19, 0.1), rgba(210, 105, 30, 0.1));
+  background: linear-gradient(
+    135deg,
+    rgba(139, 69, 19, 0.1),
+    rgba(210, 105, 30, 0.1)
+  );
 }
 
 .level-icon {
@@ -775,7 +829,7 @@ export default {
 }
 
 .level-benefits li::before {
-  content: '✓';
+  content: "✓";
   position: absolute;
   left: 0;
   color: var(--success);
@@ -789,37 +843,36 @@ export default {
     gap: 2rem;
     text-align: center;
   }
-  
+
   .member-status {
     text-align: center;
   }
-  
+
   .earn-methods {
     grid-template-columns: 1fr;
   }
-  
+
   .rewards-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .redeemed-item {
     flex-direction: column;
     gap: 1rem;
     text-align: center;
   }
-  
+
   .redeemed-status {
     align-items: center;
   }
-  
+
   .history-item {
     flex-direction: column;
     text-align: center;
   }
-  
+
   .membership-levels {
     grid-template-columns: 1fr;
   }
 }
 </style>
-

@@ -23,15 +23,11 @@
       <div v-else class="cart-content">
         <div class="cart-items-section">
           <div class="cart-items">
-            <div
-              v-for="item in cartItems"
-              :key="item.id"
-              class="cart-item"
-            >
+            <div v-for="item in cartItems" :key="item.id" class="cart-item">
               <div class="item-image">
                 <img :src="item.image" :alt="item.name" />
               </div>
-              
+
               <div class="item-info">
                 <h4 class="item-name">{{ item.name }}</h4>
                 <p class="item-description">{{ item.description }}</p>
@@ -39,7 +35,7 @@
                   ${{ (item.price / 1000).toFixed(3) }} c/u
                 </div>
               </div>
-              
+
               <div class="item-controls">
                 <div class="quantity-controls">
                   <button
@@ -52,7 +48,9 @@
                   <input
                     type="number"
                     :value="item.quantity"
-                    @input="updateQuantity(item.id, parseInt($event.target.value))"
+                    @input="
+                      updateQuantity(item.id, parseInt($event.target.value))
+                    "
                     class="quantity-input"
                     min="1"
                   />
@@ -63,11 +61,11 @@
                     <i class="fas fa-plus"></i>
                   </button>
                 </div>
-                
+
                 <div class="item-total">
                   ${{ ((item.price * item.quantity) / 1000).toFixed(3) }}
                 </div>
-                
+
                 <button
                   @click="removeItem(item.id)"
                   class="remove-btn"
@@ -84,31 +82,33 @@
         <div class="order-summary">
           <div class="summary-card">
             <h3><i class="fas fa-receipt"></i> Resumen del Pedido</h3>
-            
+
             <div class="summary-details">
               <div class="summary-row">
                 <span>Subtotal ({{ cartItemCount }} productos)</span>
                 <span>${{ (cartTotal / 1000).toFixed(3) }}</span>
               </div>
-              
+
               <div class="summary-row">
                 <span>Impuestos</span>
                 <span>${{ (taxes / 1000).toFixed(3) }}</span>
               </div>
-              
+
               <div class="summary-row">
                 <span>Descuento de fidelidad</span>
-                <span class="discount">-${{ (loyaltyDiscount / 1000).toFixed(3) }}</span>
+                <span class="discount"
+                  >-${{ (loyaltyDiscount / 1000).toFixed(3) }}</span
+                >
               </div>
-              
+
               <div class="summary-divider"></div>
-              
+
               <div class="summary-row total-row">
                 <span>Total</span>
                 <span>${{ (finalTotal / 1000).toFixed(3) }}</span>
               </div>
             </div>
-            
+
             <!-- Puntos de fidelidad -->
             <div class="loyalty-info">
               <div class="loyalty-points">
@@ -116,15 +116,18 @@
                 Ganarás {{ pointsToEarn }} puntos con esta compra
               </div>
             </div>
-            
+
             <!-- Botones de acción -->
             <div class="action-buttons">
               <button @click="clearCart" class="btn btn-outline">
                 <i class="fas fa-trash"></i>
                 Vaciar Carrito
               </button>
-              
-              <button @click="proceedToCheckout" class="btn btn-primary btn-large">
+
+              <button
+                @click="proceedToCheckout"
+                class="btn btn-primary btn-large"
+              >
                 <i class="fas fa-credit-card"></i>
                 Proceder al Pago
               </button>
@@ -135,7 +138,11 @@
     </div>
 
     <!-- Modal de checkout -->
-    <div v-if="showCheckoutModal" class="modal-overlay" @click="closeCheckoutModal">
+    <div
+      v-if="showCheckoutModal"
+      class="modal-overlay"
+      @click="closeCheckoutModal"
+    >
       <div class="modal-content" @click.stop>
         <div class="modal-header">
           <h3><i class="fas fa-credit-card"></i> Finalizar Pedido</h3>
@@ -143,7 +150,7 @@
             <i class="fas fa-times"></i>
           </button>
         </div>
-        
+
         <form @submit.prevent="submitOrder" class="checkout-form">
           <div class="form-group">
             <label class="form-label">
@@ -157,7 +164,7 @@
               required
             />
           </div>
-          
+
           <div class="form-group">
             <label class="form-label">
               <i class="fas fa-phone"></i>
@@ -170,7 +177,7 @@
               required
             />
           </div>
-          
+
           <div class="form-group">
             <label class="form-label">
               <i class="fas fa-sticky-note"></i>
@@ -183,35 +190,49 @@
               placeholder="Instrucciones especiales para tu pedido..."
             ></textarea>
           </div>
-          
+
           <div class="form-group">
             <label class="form-label">
               <i class="fas fa-credit-card"></i>
               Método de pago
             </label>
-            <select v-model="orderForm.paymentMethod" class="form-control" required>
+            <select
+              v-model="orderForm.paymentMethod"
+              class="form-control"
+              required
+            >
               <option value="">Selecciona un método</option>
               <option value="cash">Efectivo</option>
               <option value="card">Tarjeta de crédito/débito</option>
               <option value="transfer">Transferencia bancaria</option>
             </select>
           </div>
-          
+
           <div class="checkout-summary">
             <div class="summary-row">
               <span>Total a pagar:</span>
-              <span class="total-amount">${{ (finalTotal / 1000).toFixed(3) }}</span>
+              <span class="total-amount"
+                >${{ (finalTotal / 1000).toFixed(3) }}</span
+              >
             </div>
           </div>
-          
+
           <div class="modal-actions">
-            <button type="button" @click="closeCheckoutModal" class="btn btn-outline">
+            <button
+              type="button"
+              @click="closeCheckoutModal"
+              class="btn btn-outline"
+            >
               Cancelar
             </button>
-            <button type="submit" class="btn btn-success" :disabled="submittingOrder">
+            <button
+              type="submit"
+              class="btn btn-success"
+              :disabled="submittingOrder"
+            >
               <i v-if="submittingOrder" class="fas fa-spinner fa-spin"></i>
               <i v-else class="fas fa-check"></i>
-              {{ submittingOrder ? 'Procesando...' : 'Confirmar Pedido' }}
+              {{ submittingOrder ? "Procesando..." : "Confirmar Pedido" }}
             </button>
           </div>
         </form>
@@ -221,112 +242,145 @@
 </template>
 
 <script>
-import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { useCartStore } from '@/stores/cart'
-import { useAuthStore } from '@/stores/auth'
-import { useLoyaltyStore } from '@/stores/loyalty'
-import Swal from 'sweetalert2'
+import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
+import { useCartStore } from "@/stores/cart";
+import { useAuthStore } from "@/stores/auth";
+import { useLoyaltyStore } from "@/stores/loyalty";
+import Swal from "sweetalert2";
 
 export default {
-  name: 'Cart',
+  name: "Cart",
   setup() {
-    const router = useRouter()
-    const cartStore = useCartStore()
-    const authStore = useAuthStore()
-    const loyaltyStore = useLoyaltyStore()
-    
-    const showCheckoutModal = ref(false)
-    const submittingOrder = ref(false)
-    
+    const router = useRouter();
+    const cartStore = useCartStore();
+    const authStore = useAuthStore();
+    const loyaltyStore = useLoyaltyStore();
+
+    const showCheckoutModal = ref(false);
+    const submittingOrder = ref(false);
+
     const orderForm = ref({
-      customerName: authStore.user?.name || '',
-      customerPhone: '',
-      notes: '',
-      paymentMethod: ''
-    })
-    
-    const cartItems = computed(() => cartStore.cartItems)
-    const cartItemCount = computed(() => cartStore.cartItemCount)
-    const cartTotal = computed(() => cartStore.cartTotal)
-    
-    const taxes = computed(() => Math.round(cartTotal.value * 0.1)) // 10% impuestos
+      customerName: authStore.user?.name || "",
+      customerPhone: "",
+      notes: "",
+      paymentMethod: "",
+    });
+
+    const cartItems = computed(() => cartStore.cartItems);
+    const cartItemCount = computed(() => cartStore.cartItemCount);
+    const cartTotal = computed(() => cartStore.cartTotal);
+
+    const taxes = computed(() => Math.round(cartTotal.value * 0.1)); // 10% impuestos
     const loyaltyDiscount = computed(() => {
       // Descuento del 5% si tiene más de 100 puntos
-      const user = authStore.user
+      const user = authStore.user;
       if (user && user.loyaltyPoints > 100) {
-        return Math.round(cartTotal.value * 0.05)
+        return Math.round(cartTotal.value * 0.05);
       }
-      return 0
-    })
-    
-    const finalTotal = computed(() => cartTotal.value + taxes.value - loyaltyDiscount.value)
-    const pointsToEarn = computed(() => loyaltyStore.calculatePointsFromPurchase(finalTotal.value))
-    
+      return 0;
+    });
+
+    const finalTotal = computed(
+      () => cartTotal.value + taxes.value - loyaltyDiscount.value
+    );
+    const pointsToEarn = computed(() => {
+      const totalPoints = Math.floor(finalTotal.value / 1000);
+      return totalPoints > 0 ? totalPoints : cartItemCount.value;
+    });
+
     const updateQuantity = (productId, quantity) => {
-      cartStore.updateQuantity(productId, quantity)
-    }
-    
+      cartStore.updateQuantity(productId, quantity);
+    };
+
     const removeItem = (productId) => {
       Swal.fire({
-        title: '¿Eliminar producto?',
-        text: 'Este producto será removido de tu carrito',
-        icon: 'question',
+        title: "¿Eliminar producto?",
+        text: "Este producto será removido de tu carrito",
+        icon: "question",
         showCancelButton: true,
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#dc3545'
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#dc3545",
       }).then((result) => {
         if (result.isConfirmed) {
-          cartStore.removeFromCart(productId)
+          cartStore.removeFromCart(productId);
         }
-      })
-    }
-    
+      });
+    };
+
     const clearCart = () => {
       Swal.fire({
-        title: '¿Vaciar carrito?',
-        text: 'Se eliminarán todos los productos del carrito',
-        icon: 'warning',
+        title: "¿Vaciar carrito?",
+        text: "Se eliminarán todos los productos del carrito",
+        icon: "warning",
         showCancelButton: true,
-        confirmButtonText: 'Sí, vaciar',
-        cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#dc3545'
+        confirmButtonText: "Sí, vaciar",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#dc3545",
       }).then((result) => {
         if (result.isConfirmed) {
-          cartStore.clearCart()
+          cartStore.clearCart();
         }
-      })
-    }
-    
+      });
+    };
+
     const proceedToCheckout = () => {
-      showCheckoutModal.value = true
-    }
-    
+      showCheckoutModal.value = true;
+    };
+
     const closeCheckoutModal = () => {
-      showCheckoutModal.value = false
-    }
-    
+      showCheckoutModal.value = false;
+    };
+
     const submitOrder = async () => {
-      submittingOrder.value = true
-      
+      submittingOrder.value = true;
+
       try {
-        const result = await cartStore.checkout(orderForm.value)
-        
+        const payload = {
+          customerName: orderForm.value.customerName,
+          customerPhone: orderForm.value.customerPhone,
+          notes: orderForm.value.notes,
+          paymentMethod: orderForm.value.paymentMethod,
+          items: cartItems.value.map((item) => ({
+            productId: item.id,
+            quantity: item.quantity,
+            price: item.price,
+          })),
+        };
+
+        const result = await cartStore.checkout(payload);
+
         if (result.success) {
-          // Agregar puntos de fidelidad
-          loyaltyStore.addPoints(pointsToEarn.value, 'compra realizada')
-          
-          showCheckoutModal.value = false
-          router.push(`/order-status/${result.orderId}`)
+          // Asegurarnos de que los puntos a enviar siempre sean >= 0
+          const points = pointsToEarn.value;
+          if (points > 0) {
+            await loyaltyStore.addPoints(points, "compra realizada");
+          } else {
+            console.log("No se asignan puntos: cantidad ≤ 0");
+          }
+
+          showCheckoutModal.value = false;
+          router.push(`/order-status/${result.orderId}`);
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: result.message || "Ocurrió un error al procesar tu pedido.",
+          });
         }
       } catch (error) {
-        console.error('Error al procesar pedido:', error)
+        console.error("Error al procesar pedido:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "No se pudo completar el pedido, intenta nuevamente.",
+        });
       } finally {
-        submittingOrder.value = false
+        submittingOrder.value = false;
       }
-    }
-    
+    };
+
     return {
       cartItems,
       cartItemCount,
@@ -343,10 +397,10 @@ export default {
       clearCart,
       proceedToCheckout,
       closeCheckoutModal,
-      submitOrder
-    }
-  }
-}
+      submitOrder,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -573,7 +627,11 @@ export default {
 }
 
 .loyalty-info {
-  background: linear-gradient(135deg, rgba(139, 69, 19, 0.1), rgba(210, 105, 30, 0.1));
+  background: linear-gradient(
+    135deg,
+    rgba(139, 69, 19, 0.1),
+    rgba(210, 105, 30, 0.1)
+  );
   border-radius: var(--border-radius);
   padding: 1rem;
   margin-bottom: 1.5rem;
@@ -610,7 +668,7 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -687,26 +745,25 @@ export default {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
-  
+
   .cart-item {
     flex-direction: column;
     text-align: center;
     gap: 1rem;
   }
-  
+
   .item-controls {
     flex-direction: row;
     justify-content: space-between;
     width: 100%;
   }
-  
+
   .modal-overlay {
     padding: 1rem;
   }
-  
+
   .modal-actions {
     flex-direction: column;
   }
 }
 </style>
-

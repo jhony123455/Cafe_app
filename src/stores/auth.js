@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import api from '@/services/api'
 import Swal from 'sweetalert2'
 
 export const useAuthStore = defineStore('auth', {
@@ -16,19 +17,18 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     async login(credentials) {
       try {
-        // Simulación de API call
-        const response = await this.mockApiCall('/api/login', credentials)
+        const response = await api.post('/auth/login/', credentials)
         
-        if (response.success) {
-          this.user = response.user
-          this.token = response.token
+        if (response.data.success) {
+          this.user = response.data.user
+          this.token = response.data.token
           this.isAuthenticated = true
-          localStorage.setItem('token', response.token)
-          localStorage.setItem('user', JSON.stringify(response.user))
+          localStorage.setItem('token', response.data.token)
+          localStorage.setItem('user', JSON.stringify(response.data.user))
           
           Swal.fire({
             title: '¡Bienvenido!',
-            text: `Hola ${response.user.name}, has iniciado sesión correctamente`,
+            text: `Hola ${response.data.user.first_name}, has iniciado sesión correctamente`,
             icon: 'success',
             timer: 2000,
             showConfirmButton: false
@@ -39,7 +39,7 @@ export const useAuthStore = defineStore('auth', {
       } catch (error) {
         Swal.fire({
           title: 'Error',
-          text: 'Credenciales incorrectas',
+          text: error.response?.data?.errors?.non_field_errors?.[0] || 'Error al iniciar sesión',
           icon: 'error'
         })
         return { success: false, error: error.message }
@@ -48,10 +48,9 @@ export const useAuthStore = defineStore('auth', {
 
     async register(userData) {
       try {
-        // Simulación de API call
-        const response = await this.mockApiCall('/api/register', userData)
+        const response = await api.post('/auth/register/', userData)
         
-        if (response.success) {
+        if (response.data.success) {
           Swal.fire({
             title: '¡Registro exitoso!',
             text: 'Tu cuenta ha sido creada correctamente',
@@ -72,20 +71,26 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    logout() {
-      this.user = null
-      this.token = null
-      this.isAuthenticated = false
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      
-      Swal.fire({
-        title: 'Sesión cerrada',
-        text: 'Has cerrado sesión correctamente',
-        icon: 'info',
-        timer: 1500,
-        showConfirmButton: false
-      })
+    async logout() {
+      try {
+        await api.post('/auth/logout/')
+      } catch (error) {
+        console.error('Error al cerrar sesión:', error)
+      } finally {
+        this.user = null
+        this.token = null
+        this.isAuthenticated = false
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        
+        Swal.fire({
+          title: 'Sesión cerrada',
+          text: 'Has cerrado sesión correctamente',
+          icon: 'info',
+          timer: 1500,
+          showConfirmButton: false
+        })
+      }
     },
 
     initializeAuth() {
@@ -97,37 +102,6 @@ export const useAuthStore = defineStore('auth', {
         this.user = JSON.parse(user)
         this.isAuthenticated = true
       }
-    },
-
-    // Simulación de llamadas a API
-    async mockApiCall(endpoint, data) {
-      return new Promise((resolve, reject) => {
-        setTimeout(() => {
-          if (endpoint === '/api/login') {
-            if (data.email === 'admin@cafe.com' && data.password === '123456') {
-              resolve({
-                success: true,
-                user: {
-                  id: 1,
-                  name: 'Usuario Demo',
-                  email: data.email,
-                  loyaltyPoints: 150,
-                  memberSince: '2024-01-01'
-                },
-                token: 'mock-jwt-token-' + Date.now()
-              })
-            } else {
-              reject(new Error('Credenciales incorrectas'))
-            }
-          } else if (endpoint === '/api/register') {
-            resolve({
-              success: true,
-              message: 'Usuario registrado correctamente'
-            })
-          }
-        }, 1000)
-      })
     }
   }
 })
-

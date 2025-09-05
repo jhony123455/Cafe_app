@@ -105,48 +105,55 @@
 </template>
 
 <script>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from "vue";
 import { useProductsStore } from '@/stores/products'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
 
 export default {
-  name: 'Products',
+  name: "Products",
   setup() {
-    const productsStore = useProductsStore()
-    const cartStore = useCartStore()
-    const authStore = useAuthStore()
-    
-    const selectedCategory = ref('Todos')
-    const searchQuery = ref('')
-    
-    const categories = computed(() => productsStore.allCategories)
-    const isAuthenticated = computed(() => authStore.isAuthenticated)
-    const cartItemCount = computed(() => cartStore.cartItemCount)
-    const cartTotal = computed(() => cartStore.cartTotal)
-    
+    const productsStore = useProductsStore();
+    const cartStore = useCartStore();
+    const authStore = useAuthStore();
+
+    const selectedCategory = ref("Todos");
+    const searchQuery = ref("");
+
+    const categories = computed(() => productsStore.allCategories);
+    const isAuthenticated = computed(() => authStore.isAuthenticated);
+    const cartItemCount = computed(() => cartStore.cartItemCount);
+    const cartTotal = computed(() => cartStore.cartTotal);
+
     const filteredProducts = computed(() => {
-      let products = productsStore.productsByCategory(selectedCategory.value)
-      
+      let products = productsStore.productsByCategory(selectedCategory.value);
+
       if (searchQuery.value) {
-        const query = searchQuery.value.toLowerCase()
-        products = products.filter(product =>
-          product.name.toLowerCase().includes(query) ||
-          product.description.toLowerCase().includes(query) ||
-          product.category.toLowerCase().includes(query)
-        )
+        const query = searchQuery.value.toLowerCase();
+        products = products.filter(
+          (product) =>
+            product.name.toLowerCase().includes(query) ||
+            product.description.toLowerCase().includes(query) ||
+            product.category.toLowerCase().includes(query)
+        );
       }
-      
-      return products
-    })
-    
+
+      return products;
+    });
+
     const addToCart = (product) => {
       if (!isAuthenticated.value) {
-        return
+        return;
       }
-      cartStore.addToCart(product)
-    }
-    
+      cartStore.addToCart(product);
+    };
+
+    // 🚀 Cargar productos y categorías al montar el componente
+    onMounted(async () => {
+      await productsStore.fetchProducts();
+      await productsStore.fetchCategories();
+    });
+
     return {
       categories,
       selectedCategory,
@@ -155,10 +162,10 @@ export default {
       isAuthenticated,
       cartItemCount,
       cartTotal,
-      addToCart
-    }
-  }
-}
+      addToCart,
+    };
+  },
+};
 </script>
 
 <style scoped>

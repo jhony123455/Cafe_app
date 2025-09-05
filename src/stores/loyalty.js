@@ -1,41 +1,13 @@
-import { defineStore } from 'pinia'
-import { useAuthStore } from './auth'
-import Swal from 'sweetalert2'
+import { defineStore } from "pinia";
+import api from "@/services/api";
+import Swal from "sweetalert2";
 
-export const useLoyaltyStore = defineStore('loyalty', {
+export const useLoyaltyStore = defineStore("loyalty", {
   state: () => ({
-    rewards: [
-      {
-        id: 1,
-        name: 'Café Gratis',
-        description: 'Un café espresso gratis',
-        pointsCost: 100,
-        image: 'https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=200'
-      },
-      {
-        id: 2,
-        name: '10% Descuento',
-        description: '10% de descuento en tu próxima compra',
-        pointsCost: 150,
-        image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200'
-      },
-      {
-        id: 3,
-        name: 'Combo Desayuno',
-        description: 'Café + croissant gratis',
-        pointsCost: 200,
-        image: 'https://images.unsplash.com/photo-1495147466023-ac5c588e2e94?w=200'
-      },
-      {
-        id: 4,
-        name: '20% Descuento',
-        description: '20% de descuento en tu próxima compra',
-        pointsCost: 300,
-        image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200'
-      }
-    ],
+    rewards: [],
     userRewards: [],
-    pointsHistory: []
+    pointsHistory: [],
+    userProfile: null,
   }),
 
   getters: {
@@ -43,114 +15,113 @@ export const useLoyaltyStore = defineStore('loyalty', {
     userRedeemedRewards: (state) => state.userRewards,
     userPointsHistory: (state) => state.pointsHistory,
     canRedeemReward: (state) => (rewardId) => {
-      const authStore = useAuthStore()
-      const reward = state.rewards.find(r => r.id === rewardId)
-      return authStore.user && authStore.user.loyaltyPoints >= reward.pointsCost
-    }
+      const reward = state.rewards.find((r) => r.id === rewardId);
+      return (
+        state.userProfile &&
+        state.userProfile.loyalty_points >= reward.points_cost
+      );
+    },
   },
 
   actions: {
-    addPoints(points, description) {
-      const authStore = useAuthStore()
-      if (authStore.user) {
-        authStore.user.loyaltyPoints += points
-        
-        this.pointsHistory.push({
-          id: Date.now(),
-          points: points,
-          description: description,
-          date: new Date().toISOString(),
-          type: 'earned'
-        })
-        
-        // Actualizar en localStorage
-        localStorage.setItem('user', JSON.stringify(authStore.user))
-        
+    async fetchRewards() {
+      try {
+        const response = await api.get("/loyalty/rewards/");
+        this.rewards = response.data.results;
+      } catch (error) {
+        console.error("Error al obtener recompensas:", error);
+      }
+    },
+
+    async fetchUserProfile() {
+      try {
+        const response = await api.get("/loyalty/profile/");
+        this.userProfile = response.data;
+      } catch (error) {
+        console.error("Error al obtener perfil:", error);
+      }
+    },
+
+    async fetchUserRewards() {
+      try {
+        const response = await api.get("/loyalty/user-rewards/");
+        this.userRewards = response.data.results;
+      } catch (error) {
+        console.error("Error al obtener recompensas del usuario:", error);
+      }
+    },
+
+    async fetchPointsHistory() {
+      try {
+        const response = await api.get("/loyalty/points-history/");
+        this.pointsHistory = response.data.results;
+      } catch (error) {
+        console.error("Error al obtener historial:", error);
+      }
+    },
+
+    async redeemReward(rewardId) {
+      try {
+        const response = await api.post("/loyalty/rewards/redeem/", {
+          reward_id: rewardId,
+        });
+
+        await this.fetchUserProfile();
+        await this.fetchUserRewards();
+        await this.fetchPointsHistory();
+
+        const reward = this.rewards.find((r) => r.id === rewardId);
+
         Swal.fire({
-          title: '¡Puntos ganados!',
-          text: `Has ganado ${points} puntos por ${description}`,
-          icon: 'success',
+          title: "¡Recompensa canjeada!",
+          text: `Has canjeado ${reward.name} por ${reward.points_cost} puntos`,
+          icon: "success",
+        });
+
+        return { success: true };
+      } catch (error) {
+        Swal.fire({
+          title: "Error",
+          text: error.response?.data?.error || "Error al canjear recompensa",
+          icon: "error",
+        });
+        return { success: false };
+      }
+    },
+
+    async useReward(userRewardId) {
+      try {
+        await api.post(`/loyalty/user-rewards/${userRewardId}/use/`);
+        await this.fetchUserRewards();
+
+        Swal.fire({
+          title: "Recompensa utilizada",
+          text: "La recompensa ha sido marcada como utilizada",
+          icon: "info",
           timer: 2000,
           showConfirmButton: false,
-          position: 'top-end',
-          toast: true
-        })
+        });
+
+        return { success: true };
+      } catch (error) {
+        return { success: false };
       }
     },
-
-    redeemReward(rewardId) {
-      const authStore = useAuthStore()
-      const reward = this.rewards.find(r => r.id === rewardId)
-      
-      if (!reward) return { success: false, error: 'Recompensa no encontrada' }
-      
-      if (!authStore.user || authStore.user.loyaltyPoints < reward.pointsCost) {
-        Swal.fire({
-          title: 'Puntos insuficientes',
-          text: `Necesitas ${reward.pointsCost} puntos para canjear esta recompensa`,
-          icon: 'warning'
-        })
-        return { success: false, error: 'Puntos insuficientes' }
+    async addPoints(points, description = "Compra realizada") {
+      try {
+        const res = await api.post("/loyalty/points/earn/", {
+          points,
+          description,
+        });
+        // actualizar puntos locales
+        if (this.userProfile) {
+          this.userProfile.loyalty_points += points;
+        }
+        return res.data;
+      } catch (err) {
+        console.error("Error al agregar puntos:", err.response?.data || err);
+        throw err;
       }
-      
-      // Descontar puntos
-      authStore.user.loyaltyPoints -= reward.pointsCost
-      
-      // Agregar recompensa canjeada
-      this.userRewards.push({
-        id: Date.now(),
-        rewardId: reward.id,
-        name: reward.name,
-        description: reward.description,
-        redeemedAt: new Date().toISOString(),
-        used: false
-      })
-      
-      // Agregar al historial
-      this.pointsHistory.push({
-        id: Date.now(),
-        points: -reward.pointsCost,
-        description: `Canje: ${reward.name}`,
-        date: new Date().toISOString(),
-        type: 'redeemed'
-      })
-      
-      // Actualizar en localStorage
-      localStorage.setItem('user', JSON.stringify(authStore.user))
-      
-      Swal.fire({
-        title: '¡Recompensa canjeada!',
-        text: `Has canjeado ${reward.name} por ${reward.pointsCost} puntos`,
-        icon: 'success'
-      })
-      
-      return { success: true }
     },
-
-    useReward(userRewardId) {
-      const userReward = this.userRewards.find(r => r.id === userRewardId)
-      if (userReward && !userReward.used) {
-        userReward.used = true
-        userReward.usedAt = new Date().toISOString()
-        
-        Swal.fire({
-          title: 'Recompensa utilizada',
-          text: `Has utilizado: ${userReward.name}`,
-          icon: 'info',
-          timer: 2000,
-          showConfirmButton: false
-        })
-        
-        return { success: true }
-      }
-      return { success: false }
-    },
-
-    // Calcular puntos basados en el total de la compra
-    calculatePointsFromPurchase(total) {
-      // 1 punto por cada $100 gastados
-      return Math.floor(total / 100)
-    }
-  }
-})
-
+  },
+});

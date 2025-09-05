@@ -19,11 +19,9 @@
               <i class="fas fa-receipt"></i>
               Pedido #{{ order.id }}
             </h1>
-            <p class="order-date">
-              Realizado el {{ formatDate(order.date) }}
-            </p>
+            <p class="order-date">Realizado el {{ formatDate(order.date) }}</p>
           </div>
-          
+
           <div class="order-status-badge">
             <span :class="['status-badge', `status-${order.status}`]">
               <i :class="getStatusIcon(order.status)"></i>
@@ -39,10 +37,13 @@
               <div
                 v-for="(step, index) in orderSteps"
                 :key="step.status"
-                :class="['progress-step', { 
-                  active: isStepActive(step.status), 
-                  completed: isStepCompleted(step.status) 
-                }]"
+                :class="[
+                  'progress-step',
+                  {
+                    active: isStepActive(step.status),
+                    completed: isStepCompleted(step.status),
+                  },
+                ]"
               >
                 <div class="step-icon">
                   <i :class="step.icon"></i>
@@ -73,8 +74,12 @@
                     <h4>{{ item.name }}</h4>
                     <p>{{ item.description }}</p>
                     <div class="item-price-qty">
-                      <span class="quantity">Cantidad: {{ item.quantity }}</span>
-                      <span class="price">${{ (item.price / 1000).toFixed(3) }} c/u</span>
+                      <span class="quantity"
+                        >Cantidad: {{ item.quantity }}</span
+                      >
+                      <span class="price"
+                        >${{ (item.price / 1000).toFixed(3) }} c/u</span
+                      >
                     </div>
                   </div>
                   <div class="item-total">
@@ -82,11 +87,13 @@
                   </div>
                 </div>
               </div>
-              
+
               <div class="order-total">
                 <div class="total-row">
                   <span>Total del pedido:</span>
-                  <span class="total-amount">${{ (order.total / 1000).toFixed(3) }}</span>
+                  <span class="total-amount"
+                    >${{ (order.total / 1000).toFixed(3) }}</span
+                  >
                 </div>
               </div>
             </div>
@@ -113,19 +120,18 @@
               <div class="customer-info">
                 <div class="info-row">
                   <span class="info-label">Nombre:</span>
-                  <span>{{ order.customerInfo.customerName }}</span>
+                  <span>{{ order.customer_name }}</span>
                 </div>
                 <div class="info-row">
                   <span class="info-label">Teléfono:</span>
-                  <span>{{ order.customerInfo.customerPhone }}</span>
+                  <span>{{ order.customer_phone }}</span>
                 </div>
-                <div v-if="order.customerInfo.notes" class="info-row">
+                <div v-if="order.notes" class="info-row">
                   <span class="info-label">Notas:</span>
-                  <span>{{ order.customerInfo.notes }}</span>
+                  <span>{{ order.notes }}</span>
                 </div>
               </div>
             </div>
-
             <!-- Acciones -->
             <div class="section-card">
               <h3><i class="fas fa-cogs"></i> Acciones</h3>
@@ -138,7 +144,7 @@
                   <i class="fas fa-times"></i>
                   Cancelar Pedido
                 </button>
-                
+
                 <button
                   @click="simulateStatusUpdate"
                   class="btn btn-secondary"
@@ -147,7 +153,7 @@
                   <i class="fas fa-forward"></i>
                   Simular Avance (Demo)
                 </button>
-                
+
                 <router-link to="/orders" class="btn btn-primary">
                   <i class="fas fa-list"></i>
                   Ver Todos los Pedidos
@@ -162,152 +168,164 @@
 </template>
 
 <script>
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { useCartStore } from '@/stores/cart'
-import Swal from 'sweetalert2'
+import { ref, computed, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import { useCartStore } from "@/stores/cart";
+import Swal from "sweetalert2";
 
 export default {
-  name: 'OrderStatus',
+  name: "OrderStatus",
   setup() {
-    const route = useRoute()
-    const cartStore = useCartStore()
-    
-    const order = ref(null)
-    
+    const route = useRoute();
+    const cartStore = useCartStore();
+
+    const order = ref(null);
+
     const orderSteps = [
       {
-        status: 'pending',
-        title: 'Pedido Recibido',
-        description: 'Tu pedido ha sido recibido',
-        icon: 'fas fa-check-circle'
+        status: "pending",
+        title: "Pedido Recibido",
+        description: "Tu pedido ha sido recibido",
+        icon: "fas fa-check-circle",
       },
       {
-        status: 'confirmed',
-        title: 'Confirmado',
-        description: 'Pedido confirmado y en preparación',
-        icon: 'fas fa-thumbs-up'
+        status: "confirmed",
+        title: "Confirmado",
+        description: "Pedido confirmado y en preparación",
+        icon: "fas fa-thumbs-up",
       },
       {
-        status: 'preparing',
-        title: 'Preparando',
-        description: 'Estamos preparando tu pedido',
-        icon: 'fas fa-utensils'
+        status: "preparing",
+        title: "Preparando",
+        description: "Estamos preparando tu pedido",
+        icon: "fas fa-utensils",
       },
       {
-        status: 'ready',
-        title: 'Listo',
-        description: 'Tu pedido está listo para recoger',
-        icon: 'fas fa-bell'
+        status: "ready",
+        title: "Listo",
+        description: "Tu pedido está listo para recoger",
+        icon: "fas fa-bell",
       },
       {
-        status: 'completed',
-        title: 'Completado',
-        description: 'Pedido entregado exitosamente',
-        icon: 'fas fa-star'
-      }
-    ]
-    
+        status: "completed",
+        title: "Completado",
+        description: "Pedido entregado exitosamente",
+        icon: "fas fa-star",
+      },
+    ];
+
     const progressWidth = computed(() => {
-      if (!order.value) return '0%'
-      
-      const currentIndex = orderSteps.findIndex(step => step.status === order.value.status)
-      const percentage = ((currentIndex + 1) / orderSteps.length) * 100
-      return `${percentage}%`
-    })
-    
+      if (!order.value) return "0%";
+
+      const currentIndex = orderSteps.findIndex(
+        (step) => step.status === order.value.status
+      );
+      const percentage = ((currentIndex + 1) / orderSteps.length) * 100;
+      return `${percentage}%`;
+    });
+
     const isStepActive = (stepStatus) => {
-      return order.value && order.value.status === stepStatus
-    }
-    
+      return order.value && order.value.status === stepStatus;
+    };
+
     const isStepCompleted = (stepStatus) => {
-      if (!order.value) return false
-      
-      const currentIndex = orderSteps.findIndex(step => step.status === order.value.status)
-      const stepIndex = orderSteps.findIndex(step => step.status === stepStatus)
-      
-      return stepIndex < currentIndex
-    }
-    
+      if (!order.value) return false;
+
+      const currentIndex = orderSteps.findIndex(
+        (step) => step.status === order.value.status
+      );
+      const stepIndex = orderSteps.findIndex(
+        (step) => step.status === stepStatus
+      );
+
+      return stepIndex < currentIndex;
+    };
+
     const getStatusIcon = (status) => {
       const icons = {
-        pending: 'fas fa-clock',
-        confirmed: 'fas fa-check',
-        preparing: 'fas fa-utensils',
-        ready: 'fas fa-bell',
-        completed: 'fas fa-star'
-      }
-      return icons[status] || 'fas fa-question'
-    }
-    
+        pending: "fas fa-clock",
+        confirmed: "fas fa-check",
+        preparing: "fas fa-utensils",
+        ready: "fas fa-bell",
+        completed: "fas fa-star",
+      };
+      return icons[status] || "fas fa-question";
+    };
+
     const getStatusText = (status) => {
       const texts = {
-        pending: 'Pendiente',
-        confirmed: 'Confirmado',
-        preparing: 'Preparando',
-        ready: 'Listo',
-        completed: 'Completado'
-      }
-      return texts[status] || 'Desconocido'
-    }
-    
+        pending: "Pendiente",
+        confirmed: "Confirmado",
+        preparing: "Preparando",
+        ready: "Listo",
+        completed: "Completado",
+      };
+      return texts[status] || "Desconocido";
+    };
+
     const formatDate = (dateString) => {
-      const date = new Date(dateString)
-      return date.toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    }
-    
+      const date = new Date(dateString);
+      return date.toLocaleDateString("es-ES", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    };
+
     const loadOrder = () => {
-      const orderId = parseInt(route.params.id)
-      const foundOrder = cartStore.userOrders.find(o => o.id === orderId)
-      order.value = foundOrder || null
-    }
-    
+      const orderId = parseInt(route.params.id);
+      const foundOrder = cartStore.userOrders.find((o) => o.id === orderId);
+      order.value = foundOrder || null;
+    };
+
     const cancelOrder = () => {
       Swal.fire({
-        title: '¿Cancelar pedido?',
-        text: 'Esta acción no se puede deshacer',
-        icon: 'warning',
+        title: "¿Cancelar pedido?",
+        text: "Esta acción no se puede deshacer",
+        icon: "warning",
         showCancelButton: true,
-        confirmButtonText: 'Sí, cancelar',
-        cancelButtonText: 'No, mantener',
-        confirmButtonColor: '#dc3545'
+        confirmButtonText: "Sí, cancelar",
+        cancelButtonText: "No, mantener",
+        confirmButtonColor: "#dc3545",
       }).then((result) => {
         if (result.isConfirmed) {
           // Aquí iría la lógica para cancelar el pedido
           Swal.fire({
-            title: 'Pedido cancelado',
-            text: 'Tu pedido ha sido cancelado exitosamente',
-            icon: 'success',
+            title: "Pedido cancelado",
+            text: "Tu pedido ha sido cancelado exitosamente",
+            icon: "success",
             timer: 2000,
-            showConfirmButton: false
-          })
+            showConfirmButton: false,
+          });
         }
-      })
-    }
-    
+      });
+    };
+
     const simulateStatusUpdate = () => {
-      if (!order.value) return
-      
-      const statusFlow = ['pending', 'confirmed', 'preparing', 'ready', 'completed']
-      const currentIndex = statusFlow.indexOf(order.value.status)
-      
+      if (!order.value) return;
+
+      const statusFlow = [
+        "pending",
+        "confirmed",
+        "preparing",
+        "ready",
+        "completed",
+      ];
+      const currentIndex = statusFlow.indexOf(order.value.status);
+
       if (currentIndex < statusFlow.length - 1) {
-        const nextStatus = statusFlow[currentIndex + 1]
-        cartStore.updateOrderStatus(order.value.id, nextStatus)
-        order.value.status = nextStatus
+        const nextStatus = statusFlow[currentIndex + 1];
+        cartStore.updateOrderStatus(order.value.id, nextStatus);
+        order.value.status = nextStatus; // asegura reactividad
       }
-    }
-    
+    };
+
     onMounted(() => {
-      loadOrder()
-    })
-    
+      loadOrder();
+    });
+
     return {
       order,
       orderSteps,
@@ -318,10 +336,10 @@ export default {
       getStatusText,
       formatDate,
       cancelOrder,
-      simulateStatusUpdate
-    }
-  }
-}
+      simulateStatusUpdate,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -479,7 +497,7 @@ export default {
 }
 
 .progress-line::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -656,28 +674,27 @@ export default {
     gap: 1rem;
     text-align: center;
   }
-  
+
   .progress-steps {
     flex-direction: column;
     gap: 2rem;
   }
-  
+
   .progress-line {
     display: none;
   }
-  
+
   .order-content {
     grid-template-columns: 1fr;
   }
-  
+
   .order-item {
     flex-direction: column;
     text-align: center;
   }
-  
+
   .item-price-qty {
     justify-content: center;
   }
 }
 </style>
-
